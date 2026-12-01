@@ -1,0 +1,45 @@
+reto 4:
+
+2026-11-25 23:45:05.732  1737-22525 BackgroundDexOptService system_server                        I  Pinning optimized code {com.google.android.ext.services, com.google.android.googlequicksearchbox, com.android.htmlviewer, com.whatsapp, com.qualcomm.qti.telephonyservice, com.google.android.providers.media.module, com.miui.player, com.google.android.as, com.silead.fingerprint, com.miui.misound, com.miui.bugreport, com.google.android.apps.docs, com.google.android.gms, com.qualcomm.qti.workloadclassifier, com.xiaomi.mtb, com.example.conectividad, com.qualcomm.location, com.qualcomm.qtil.btdsda, com.android.bluetooth, com.miui.face}
+---------------------------- PROCESS ENDED (21116) for package com.example.conectividad ----------------------------
+---------------------------- PROCESS STARTED (24360) for package com.example.conectividad ----------------------------
+2026-11-25 23:49:30.117 24360-24382 okhttp.OkHttpClient     com.example.conectividad             I  <-- HTTP FAILED: javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+2026-11-25 23:49:30.208 24360-24360 Pinning                 com.example.conectividad             E  Certificate pinning failure!
+                                                                                                      Peer certificate chain:
+                                                                                                        sha256/9wMjX17+TNcQWiRd1lRtv5Cnc8Ue91RTgxxBgbLQu4Q=: CN=typicode.com
+                                                                                                        sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=: CN=WE1,O=Google Trust Services,C=US
+                                                                                                        sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=: CN=GTS Root R4,O=Google Trust Services LLC,C=US
+                                                                                                      Pinned certificates for jsonplaceholder.typicode.com:
+                                                                                                        sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+2026-11-25 23:49:39.805 24360-24382 okhttp.OkHttpClient     com.example.conectividad             I  <-- HTTP FAILED: javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+2026-11-25 23:49:39.814 24360-24360 Pinning                 com.example.conectividad             E  Certificate pinning failure!
+                                                                                                      Peer certificate chain:
+                                                                                                        sha256/9wMjX17+TNcQWiRd1lRtv5Cnc8Ue91RTgxxBgbLQu4Q=: CN=typicode.com
+                                                                                                        sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=: CN=WE1,O=Google Trust Services,C=US
+                                                                                                        sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=: CN=GTS Root R4,O=Google Trust Services LLC,C=US
+                                                                                                      Pinned certificates for jsonplaceholder.typicode.com:
+                                                                                                        sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+2026-11-25 23:49:40.545 24360-24382 okhttp.OkHttpClient     com.example.conectividad             I  <-- HTTP FAILED: javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+2026-11-25 23:49:40.549 24360-24360 Pinning                 com.example.conectividad             E  Certificate pinning failure!
+                                                                                                      Peer certificate chain:
+                                                                                                        sha256/9wMjX17+TNcQWiRd1lRtv5Cnc8Ue91RTgxxBgbLQu4Q=: CN=typicode.com
+                                                                                                        sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=: CN=WE1,O=Google Trust Services,C=US
+                                                                                                        sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=: CN=GTS Root R4,O=Google Trust Services LLC,C=US
+                                                                                                      Pinned certificates for jsonplaceholder.typicode.com:
+                                                                                                        sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+2026-11-25 23:49:40.892 24360-24382 okhttp.OkHttpClient     com.example.conectividad             I  <-- HTTP FAILED: javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+2026-11-25 23:49:40.896 24360-24360 Pinning                 com.example.conectividad             E  Certificate pinning failure!
+                                                                                                      Peer certificate chain:
+                                                                                                        sha256/9wMjX17+TNcQWiRd1lRtv5Cnc8Ue91RTgxxBgbLQu4Q=: CN=typicode.com
+                                                                                                        sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=: CN=WE1,O=Google Trust Services,C=US
+                                                                                                        sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=: CN=GTS Root R4,O=Google Trust Services LLC,C=US
+                                                                                                      Pinned certificates for jsonplaceholder.typicode.com:
+                                                                                                        sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+2026-11-25 23:49:41.539 24360-24382 okhttp.OkHttpClient     com.example.conectividad             I  <-- HTTP FAILED: javax.net.ssl.SSLPeerUnverifiedException: Certificate pinning failure!
+2026-11-25 23:49:41.549 24360-24360 Pinning                 com.example.conectividad             E  Certificate pinning failure!
+                                                                                                      Peer certificate chain:
+                                                                                                        sha256/9wMjX17+TNcQWiRd1lRtv5Cnc8Ue91RTgxxBgbLQu4Q=: CN=typicode.com
+                                                                                                        sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=: CN=WE1,O=Google Trust Services,C=US
+                                                                                                        sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=: CN=GTS Root R4,O=Google Trust Services LLC,C=US
+                                                                                                      Pinned certificates for jsonplaceholder.typicode.com:
+                                                                                                        sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

@@ -67,4 +67,7 @@ dependencies {
 
     // Permisos en Compose
     implementation(libs.accompanist.permissions)
+
+    // RETO 3: caché local
+    implementation(libs.androidx.datastore.preferences)
 }

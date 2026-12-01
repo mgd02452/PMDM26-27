@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 @Composable
 fun ConnectivityApp() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Red", "Bluetooth", "SMS")
+    val tabs = listOf("Red", "Bluetooth", "SMS", "Wi-Fi Direct") // RETO 5: pestaña nueva
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Conectividad") }) }
@@ -39,6 +39,7 @@ fun ConnectivityApp() {
                 0 -> NetworkScreen()      // ← antes: Text("Fase 1: Red (pendiente)")
                 1 -> BluetoothScreen()   // ← antes: Text("Fase 2: Bluetooth (pendiente)")
                 2 -> SmsScreen()        // ← antes: Text("Fase 3: SMS (pendiente)")
+                3 -> WifiDirectScreen() // RETO 5
             }
         }
     }

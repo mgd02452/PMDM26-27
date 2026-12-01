@@ -1,6 +1,11 @@
 package com.example.conectividad
 
 import android.Manifest
+import android.app.Activity // RETO 2
+import android.content.BroadcastReceiver // RETO 2
+import android.content.Context // RETO 2
+import android.content.Intent // RETO 2
+import android.content.IntentFilter // RETO 2
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,9 +21,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect // RETO 2
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf // RETO 2
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat // RETO 2
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -41,6 +49,29 @@ fun SmsScreen() {
     var phone by remember { mutableStateOf("5554") } // 5554 = puerto de consola del primer emulador (= su número por defecto)
     var message by remember { mutableStateOf("Hola desde Android") }
     var status by remember { mutableStateOf("") }
+    // RETO 2: partes del SMS que aún esperan confirmación del sistema
+    var pendingParts by remember { mutableIntStateOf(0) }
+
+    // RETO 2: receptor del resultado de envío, vivo solo mientras la pantalla está visible
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                if (resultCode == Activity.RESULT_OK) {
+                    pendingParts--
+                    // Solo confirmamos cuando han salido TODAS las partes
+                    if (pendingParts <= 0) status = smsResultText(Activity.RESULT_OK)
+                } else {
+                    pendingParts = 0
+                    status = smsResultText(resultCode) // el error concreto
+                }
+            }
+        }
+        // NOT_EXPORTED: el aviso es interno de nuestra app (el PendingIntent lleva setPackage)
+        ContextCompat.registerReceiver(
+            context, receiver, IntentFilter(SMS_SENT_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        onDispose { context.unregisterReceiver(receiver) } // liberar al salir
+    }
 
     // --- SMS entrantes --------------------------------------------------
     // El receptor publica en SmsBus; aquí nos suscribimos y lo mostramos.
@@ -81,8 +112,9 @@ fun SmsScreen() {
             if (smsPermission.status.isGranted) {
                 Button(
                     onClick = {
-                        sendSms(context, phone, message)
-                        status = "SMS enviado a la cola (sin confirmación todavía: Reto 2)"
+                        // RETO 2: guardamos cuántas confirmaciones esperamos
+                        pendingParts = sendSms(context, phone, message)
+                        status = "Enviando…" // antes: "en cola"; ahora el receptor lo actualizará
                     },
                     enabled = hasTelephony,
                     modifier = Modifier.fillMaxWidth()
@@ -106,6 +138,8 @@ fun SmsScreen() {
             }
 
             Text(status)
+
+            SmsInboxList(Modifier.weight(1f)) // RETO 6: buzón de SMS recibidos
         }
     }
 }

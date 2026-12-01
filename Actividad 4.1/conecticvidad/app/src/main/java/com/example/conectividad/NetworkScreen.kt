@@ -22,6 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.layout.Row          // RETO 3
+import androidx.compose.material3.TextButton           // RETO 3
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +36,7 @@ fun NetworkScreen(viewModel: UserViewModel = viewModel()) {
         is UiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
+
         is UiState.Error -> Column(
             modifier = Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -41,12 +46,31 @@ fun NetworkScreen(viewModel: UserViewModel = viewModel()) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = { viewModel.fetchUsers() }) { Text("Reintentar") }
         }
-        is UiState.Success -> LazyColumn(Modifier.fillMaxSize()) {
-            items(s.users, key = { it.id }) { user ->
-                ListItem(
-                    headlineContent = { Text(user.name) },
-                    supportingContent = { Text(user.email) }
-                )
+
+        is UiState.Success -> Column(Modifier.fillMaxSize()) {
+            // RETO 3: aviso cuando los datos vienen de la caché
+            if (s.stale) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Datos sin actualizar (sin conexión)",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { viewModel.fetchUsers() }) { Text("Reintentar") }
+                }
+            }
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(s.users, key = { it.id }) { user ->
+                    ListItem(
+                        headlineContent = { Text(user.name) },
+                        supportingContent = { Text(user.email) }
+                    )
+                }
             }
         }
     }

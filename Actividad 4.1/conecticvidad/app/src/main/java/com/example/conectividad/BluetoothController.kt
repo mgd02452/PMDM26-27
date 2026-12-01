@@ -24,7 +24,9 @@ import kotlinx.coroutines.withContext
 class BluetoothController(
     private val context: Context,
     private val onDeviceFound: (BluetoothDevice) -> Unit,
-    private val onDiscoveryFinished: () -> Unit = {}
+    private val onDiscoveryFinished: () -> Unit = {},
+    // RETO 1: callback hacia la UI con (dirección, estado de vinculación)
+    private val onBondStateChanged: (String, Int) -> Unit = { _, _ -> }
 ) {
     private val adapter: BluetoothAdapter? =
         context.getSystemService(BluetoothManager::class.java)?.adapter
@@ -41,7 +43,22 @@ class BluetoothController(
                     val device = IntentCompat.getParcelableExtra(
                         intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java
                     )
-                    device?.let(onDeviceFound)
+                    device?.let {
+                        onDeviceFound(it)
+                        // RETO 1: estado inicial (puede estar ya emparejado de antes)
+                        onBondStateChanged(it.address, bondStateOf(it))
+                    }
+                }
+                // RETO 1: el sistema avisa cada vez que cambia el emparejamiento
+                BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
+                    val device = IntentCompat.getParcelableExtra(
+                        intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java
+                    )
+                    // BOND_NONE (10) / BOND_BONDING (11) / BOND_BONDED (12)
+                    val state = intent.getIntExtra(
+                        BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.BOND_NONE
+                    )
+                    if (device != null) onBondStateChanged(device.address, state)
                 }
                 BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> onDiscoveryFinished()
             }
@@ -68,6 +85,7 @@ class BluetoothController(
             val filter = IntentFilter().apply {
                 addAction(BluetoothDevice.ACTION_FOUND)
                 addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+                addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED) // RETO 1: escuchar cambios de vinculación
             }
             // ACTION_FOUND lo envía el sistema: el receptor debe estar "exported"
             ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
@@ -93,6 +111,10 @@ class BluetoothController(
     }
 
     fun nameOf(device: BluetoothDevice): String? = if (canConnect()) device.name else null
+
+    // RETO 1: leer bondState exige BLUETOOTH_CONNECT en Android 12+
+    fun bondStateOf(device: BluetoothDevice): Int =
+        if (canConnect()) device.bondState else BluetoothDevice.BOND_NONE
 
     // ---------- 3. ENVIAR (RFCOMM) ----------
     suspend fun sendMessage(device: BluetoothDevice, message: String): Result<Unit> =
@@ -120,7 +142,7 @@ class BluetoothController(
             }
         }
 
-    // Opcional: añade este método a BluetoothController para recibir mensajes en otro móvil con tu app
+    // Opcional: recibir mensajes en otro móvil con tu app
     suspend fun listenForMessage(): Result<String> = withContext(Dispatchers.IO) {
         var server: BluetoothServerSocket? = null
         try {

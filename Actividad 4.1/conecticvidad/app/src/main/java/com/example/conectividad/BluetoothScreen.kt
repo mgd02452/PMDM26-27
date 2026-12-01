@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf // RETO 1
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +45,8 @@ private fun BluetoothContent() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val devices = remember { mutableStateListOf<BluetoothDevice>() }
+    // RETO 1: mapa dirección -> estado. Al cambiar, Compose redibuja solo esa fila
+    val bondStates = remember { mutableStateMapOf<String, Int>() }
     var scanning by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
 
@@ -51,7 +54,9 @@ private fun BluetoothContent() {
         BluetoothController(
             context = context,
             onDeviceFound = { d -> if (devices.none { it.address == d.address }) devices.add(d) },
-            onDiscoveryFinished = { scanning = false }
+            onDiscoveryFinished = { scanning = false },
+            // RETO 1: guardar el nuevo estado que nos manda el controller
+            onBondStateChanged = { address, state -> bondStates[address] = state }
         )
     }
     // Al salir de la pantalla: parar el escaneo y liberar el receptor
@@ -81,6 +86,9 @@ private fun BluetoothContent() {
 
         LazyColumn(Modifier.weight(1f)) {
             items(devices, key = { it.address }) { device ->
+                // RETO 1: estado actual de este dispositivo (por defecto, sin emparejar)
+                val bond = bondStates[device.address] ?: BluetoothDevice.BOND_NONE
+
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -89,8 +97,12 @@ private fun BluetoothContent() {
                     Column(Modifier.weight(1f)) {
                         Text(controller.nameOf(device) ?: "(sin nombre)")
                         Text(device.address)
+                        Text(bondLabel(bond)) // RETO 1: texto del estado en vivo
                     }
-                    OutlinedButton(onClick = { controller.pairDevice(device) }) { Text("Emparejar") }
+                    OutlinedButton(
+                        onClick = { controller.pairDevice(device) },
+                        enabled = bond == BluetoothDevice.BOND_NONE // RETO 1: solo si no está emparejado
+                    ) { Text("Emparejar") }
                     Button(onClick = {
                         scanning = false
                         status = "Enviando…"
@@ -106,4 +118,11 @@ private fun BluetoothContent() {
         }
         Text(status)
     }
+}
+
+// RETO 1: traduce el código numérico del estado a texto
+private fun bondLabel(state: Int) = when (state) {
+    BluetoothDevice.BOND_BONDING -> "Emparejando…"
+    BluetoothDevice.BOND_BONDED -> "Emparejado ✓"
+    else -> "Sin emparejar"
 }
